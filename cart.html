@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title data-i18n="cart">السلة</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet" />
+
+<style>
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(140deg, #C8B6FF, #B9FBC0);
+    overflow-x: hidden;
+    position: relative;
+    padding: 20px;
+  }
+  /* تأثير الغيوم في الخلفية */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+      url("cloud.png") no-repeat 10% 20%,
+      url("cloud.png") no-repeat 80% 25%,
+      url("cloud.png") no-repeat 30% 75%,
+      url("cloud.png") no-repeat 70% 85%;
+    background-size: 220px, 180px, 260px, 200px;
+    opacity: 0.65;
+    z-index: -1;
+  }
+  h1 {
+    color: #5a3ea0;
+    text-align: center;
+    margin-bottom: 30px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  th, td {
+    padding: 12px;
+    border-bottom: 1px solid #ddd;
+    text-align: center;
+  }
+  th {
+    background: #8A7FFF;
+    color: white;
+  }
+  button {
+    background: #8A7FFF;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background 0.3s ease;
+  }
+  button:hover {
+    background: #6A5CF7;
+  }
+  .total {
+    margin-top: 20px;
+    font-weight: 700;
+    font-size: 1.2rem;
+    text-align: right;
+    color: #4b338f;
+  }
+  /* sidebar */
+  .sidebar-toggle {
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    background: #8A7FFF;
+    color: #fff;
+    border: none;
+    padding: 10px;
+    border-radius: 8px;
+    z-index: 1003;
+    cursor: pointer;
+  }
+  .sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 100vh;
+    background: #7F67FF;
+    overflow-x: hidden;
+    overflow-y: auto;
+    transition: width 0.3s ease;
+    padding-top: 60px;
+    box-sizing: border-box;
+    z-index: 1002;
+  }
+  .sidebar.open {
+    width: 260px;
+  }
+  .sidebar a {
+    display: block;
+    color: white;
+    padding: 15px 30px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: background 0.3s ease;
+  }
+  .sidebar a:hover {
+    background: #6A5CF7;
+  }
+  .close-btn {
+    position: absolute;
+    top: 10px;
+    right: 18px;
+    font-size: 28px;
+    cursor: pointer;
+    color: #fff;
+  }
+  /* language */
+  .lang {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 1004;
+  }
+  .lang button {
+    background: #8A7FFF;
+    border: none;
+    color: #fff;
+    padding: 8px 14px;
+    border-radius: 6px;
+    margin-left: 6px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<button class="sidebar-toggle" onclick="openNav()">☰</button>
+
+<!-- القائمة الجانبية -->
+<div class="sidebar" id="sidebar">
+  <span class="close-btn" onclick="closeNav()">&times;</span>
+  <a href="index.html" data-i18n="splash">شاشة البداية</a>
+  <a href="register.html" data-i18n="register">إنشاء حساب</a>
+  <a href="home.html" data-i18n="home">الرئيسية</a>
+  <a href="about.html" data-i18n="about">حول التطبيق</a>
+  <a href="recipes.html" data-i18n="recipes">وصفات صحية</a>
+  <a href="ready-meals.html" data-i18n="ready_meals">وجبات جاهزة</a>
+  <a href="subscriptions.html" data-i18n="subscriptions">الاشتراك</a>
+  <a href="cart.html" data-i18n="cart">السلة</a>
+  <a href="calories.html" data-i18n="calories">حساب السعرات</a>
+  <a href="shopping-list.html" data-i18n="shopping_list">قائمة التسوق</a>
+  <a href="consultation.html" data-i18n="consultation">استشارات غذائية</a>
+  <a href="contact.html" data-i18n="contact">تواصل معنا</a>
+  <a href="reviews.html" data-i18n="reviews">الآراء</a>
+  <a href="services.html" data-i18n="services">خدمتنا</a>
+  <a href="settings.html" data-i18n="settings">الإعدادات</a>
+</div>
+
+<!-- اختيار اللغة -->
+<div class="lang">
+  <button onclick="setLang('ar')">العربية</button>
+  <button onclick="setLang('en')">English</button>
+</div>
+
+<h1 data-i18n="cart">سلة الطلبات</h1>
+
+<table id="cartTable">
+  <thead>
+    <tr>
+      <th data-i18n="meal_name">اسم الوجبة</th>
+      <th data-i18n="calories">السعرات</th>
+      <th data-i18n="price">السعر (ريال)</th>
+      <th data-i18n="quantity">الكمية</th>
+      <th data-i18n="total">الإجمالي</th>
+      <th data-i18n="delete">حذف</th>
+    </tr>
+  </thead>
+  <tbody>
+    <!-- سيتم ملء الصفوف عبر جافاسكريبت -->
+  </tbody>
+</table>
+
+<div class="total" id="totalPrice" data-i18n="total_price">الإجمالي: 0 ريال</div>
+
+<script>
+  const sidebar = document.getElementById("sidebar");
+
+  function openNav() {
+    sidebar.classList.add("open");
+  }
+
+  function closeNav() {
+    sidebar.classList.remove("open");
+  }
+
+  // قاموس الترجمة الكامل
+  const t = {
+    ar: {
+       splash:"شاشة البداية",
+       register:"إنشاء حساب",
+       home:"الرئيسية",
+       about:"حول التطبيق",
+       recipes:"وصفات صحية",
+       ready_meals:"وجبات جاهزة",
+       subscriptions:"الاشتراك",
+       cart:"السلة",
+       calories:"حساب السعرات",
+       shopping_list:"قائمة التسوق",
+       consultation:"استشارات غذائية",
+       contact:"تواصل معنا",
+       reviews:"الآراء",
+       services:"خدمتنا",
+       settings:"الإعدادات",
+       calories: "السعرات",
+       price: "السعر (ريال)",
+       quantity: "الكمية",
+       total: "الإجمالي",
+       delete: "حذف",
+       total_price: "الإجمالي: 0 ريال",
+       meal_name: "اسم الوجبة",
+       // إضافة ترجمة أسماء الوجبات
+       meals: {
+         "سلطة سيزر": "سلطة سيزر",
+         "بيتزا مارغريتا": "بيتزا مارغريتا",
+         "برغر دجاج": "برغر دجاج",
+         "شوربة عدس": "شوربة عدس",
+         "ساندويتش تونا": "ساندويتش تونا"
+       }
+    },
+    en: {
+      splash:"Splash Screen",
+      register:"Register",
+      home:"Home",
+      about:"About",
+      recipes:"Healthy Recipes",
+      ready_meals:"Ready Meals",
+      subscriptions:"Subscription",
+      cart:"Cart",
+      calories:"Calories Calculator",
+      shopping_list:"Shopping List",
+      consultation:"Nutrition Consultation",
+      contact:"Contact Us",
+      reviews:"Reviews",
+      services:"Our Services",
+      settings:"Settings",
+      price: "Price (OMR)",
+      quantity: "Quantity",
+      total: "Total",
+      delete: "Delete",
+      total_price: "Total: 0 OMR",
+      meal_name: "Meal Name",
+      meals: {
+        "سلطة سيزر": "Caesar Salad",
+        "بيتزا مارغريتا": "Margherita Pizza",
+        "برغر دجاج": "Chicken Burger",
+        "شوربة عدس": "Lentil Soup",
+        "ساندويتش تونا": "Tuna Sandwich"
+      }
+    }
+  };
+
+  // اللغة الحالية (افتراضياً العربية)
+  let currentLang = 'ar';
+
+  function setLang(l) {
+    currentLang = l;
+    document.documentElement.lang = l;
+    document.documentElement.dir = l === "ar" ? "rtl" : "ltr";
+
+    // ترجمة النصوص الثابتة
+    document.querySelectorAll("[data-i18n]").forEach(e => {
+      if (e.id === "totalPrice") {
+        // تحديث النص مع الرقم الحالي
+        let currentTotal = e.textContent.match(/[\d\.]+/)?.[0] || '0';
+        e.textContent = t[l]["total_price"].replace(/[\d\.]+/, currentTotal);
+      } else {
+        e.textContent = t[l][e.dataset.i18n];
+      }
+    });
+
+    // إعادة تحميل السلة للترجمة الصحيحة للوجبات
+    loadCart();
+  }
+
+  function loadCart() {
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+    const tbody = document.querySelector('#cartTable tbody');
+    tbody.innerHTML = '';
+
+    let totalPrice = 0;
+
+    cart.forEach((item, index) => {
+      const itemTotal = item.price * item.quantity;
+      totalPrice += itemTotal;
+
+      // ترجمة اسم الوجبة حسب اللغة (إذا وجد)
+      let translatedName = t[currentLang].meals[item.name] || item.name;
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${translatedName}</td>
+        <td>${item.calories}</td>
+        <td>${item.price.toFixed(2)}</td>
+        <td>${item.quantity}</td>
+        <td>${itemTotal.toFixed(2)}</td>
+        <td><button onclick="removeItem(${index})">${t[currentLang].delete}</button></td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    const totalEl = document.getElementById('totalPrice');
+    totalEl.textContent = t[currentLang]["total_price"].replace(/[\d\.]+/, totalPrice.toFixed(2));
+  }
+
+  function removeItem(index) {
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+    cart.splice(index, 1);
+    localStorage.setItem('cart', JSON.stringify(cart));
+    loadCart();
+  }
+
+  // تحميل السلة عند فتح الصفحة
+  loadCart();
+
+  // تعيين اللغة الافتراضية
+  setLang("ar");
+
+</script>
+
+</body>
+</html>
